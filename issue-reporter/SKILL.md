@@ -21,12 +21,12 @@ description: |
 
 通过用户描述或当前工作目录识别项目。匹配不到就直接问。
 
-| 项目 | Repo | 识别词 | 版本检测路径 |
-|------|------|--------|-------------|
-| Her | `yiliqi78/Her-Desktop` | Her, her, HER, Her桌面 | `src-tauri/tauri.conf.json` → `package.json` |
-| TOKENICODE | `yiliqi78/TOKENICODE` | TC, TOKENICODE, 米未 | `src-tauri/tauri.conf.json` → `package.json` |
+| 项目 | Repo | 可见性 | 识别词 | 版本检测路径 |
+|------|------|--------|--------|-------------|
+| Her | `yiliqi78/Her-Desktop` | **私有** | Her, her, HER, Her桌面 | `src-tauri/tauri.conf.json` → `package.json` |
+| TOKENICODE | `yiliqi78/TOKENICODE` | **公开** | TC, TOKENICODE, 米未 | `src-tauri/tauri.conf.json` → `package.json` |
 
-> 新项目加入时追加到此表。Repo 地址和识别词是必填项，版本检测路径按项目实际结构填写。
+> 新项目加入时追加到此表。**可见性**字段决定是否需要信息脱敏（见下文）。
 
 ---
 
@@ -79,7 +79,7 @@ cat <项目路径>/src-tauri/tauri.conf.json | grep '"version"'
 
 ## Phase 2: 分析与优化
 
-拿到原始信息后做两件事。
+拿到原始信息后做三件事。
 
 ### 2.1 分类与判断
 
@@ -95,7 +95,32 @@ cat <项目路径>/src-tauri/tauri.conf.json | grep '"version"'
 - **medium** — 功能异常但有 workaround，或非核心功能挂了
 - **low** — UI 瑕疵、体验优化、极端边缘 case
 
-### 2.2 表达优化
+### 2.2 信息脱敏（公开仓库必做）
+
+**当目标仓库为公开仓库时，issue 内容对所有人可见，提交前必须脱敏。**
+
+私有仓库（如 Her-Desktop）不需要脱敏，可以正常描述内部上下文。
+
+#### 禁止出现
+
+- 团队内部讨论、会议记录、人名（团队成员的真实姓名或昵称）
+- 培训/学员/社群相关信息（不能说「学员反馈」「培训场景中发现」）
+- 商业信息（客户名称、定价、用户数据）
+- 内部 API key 来源（不能说「某某提供的 key」）
+
+#### 正确姿态
+
+以**独立开发者**身份写 issue，语气是「开发者帮开发者排查问题」：
+
+- 所有问题都写成「自己实测发现」，不暴露发现渠道
+- 错误示范：「培训学员使用时发现……」「小七姐反馈很多人……」
+- 正确示范：「实测发现在以下条件下可以复现……」「多台设备上确认可复现」
+
+#### 执行方式
+
+在预览阶段自动扫描 issue 内容，检查是否包含敏感信息。如果发现，先改写再展示预览，并标注改动点让用户确认。不要等用户自己发现——这是 skill 的责任。
+
+### 2.3 表达优化
 
 把用户的自然语言转化为清晰的技术描述。这是这个 skill 的核心价值——很多用户知道问题在哪，但不擅长结构化地描述。
 
